@@ -3,13 +3,21 @@ import { Compass, Pickaxe, Volume2, VolumeX } from 'lucide-react';
 
 interface CaveTitleScreenProps {
   muted: boolean;
+  hasSave: boolean;
+  level: number;
+  storyFound: number;
   onStart: () => void;
+  onNewGame: () => void;
   onToggleMute: () => void;
 }
 
 export const CaveTitleScreen: React.FC<CaveTitleScreenProps> = ({
   muted,
+  hasSave,
+  level,
+  storyFound,
   onStart,
+  onNewGame,
   onToggleMute,
 }) => {
   return (
@@ -44,6 +52,7 @@ export const CaveTitleScreen: React.FC<CaveTitleScreenProps> = ({
       <div className="relative z-10 max-w-xl my-auto">
         <svg
           viewBox="0 0 520 190"
+          style={{ direction: 'ltr' }}
           className="w-full max-w-[500px] h-auto mb-4 drop-shadow-[0_6px_22px_rgba(0,0,0,0.8)]"
           aria-label="كهف الجوهرة الأسطورية"
         >
@@ -103,23 +112,38 @@ export const CaveTitleScreen: React.FC<CaveTitleScreenProps> = ({
         </svg>
 
         <p className="text-[#cbd5e1] text-sm md:text-base leading-relaxed max-w-md mb-6">
-          احفر أنفاقك بيديك في قلب الجبل المظلم، أضئ الكهوف بالمشاعل، استخرج الذهب والزمرد
-          والياقوت لتطوير فأسك، وتتبع نبض الرادار للوصول إلى قدس الجوهرة الأسطورية في الأعماق.
+          خمس مراحل تزداد عمقاً وخطورة. استخرج النحاس والذهب والزمرد والياقوت والجمشت والصفير والألماس،
+          بعها في آلة البيع وطوّر معداتك في آلة التطوير، واحذر برك الحمم. وفي الطريق… ابحث عن توابيت
+          قافلة سليم المفقودة لتكشف سر لعنة الجبل.
         </p>
 
-        <button
-          type="button"
-          onClick={onStart}
-          className="pointer-events-auto inline-flex items-center gap-3 px-8 py-4 bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-base shadow-xl transition-colors cursor-pointer"
-        >
-          <Pickaxe className="w-5 h-5" />
-          <span>ابدأ الحفر الآن</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onStart}
+            className="pointer-events-auto inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-base shadow-xl transition-colors cursor-pointer"
+          >
+            <Pickaxe className="w-5 h-5" />
+            <span>{hasSave ? `متابعة — المرحلة ${level}` : 'ابدأ الحفر الآن'}</span>
+          </button>
+          {hasSave && (
+            <button
+              type="button"
+              onClick={onNewGame}
+              className="pointer-events-auto px-5 py-4 rounded-lg bg-[#0e131d]/92 hover:bg-[#1a2333] border border-[#38bdf8]/40 text-sm font-bold text-[#e0f2fe] cursor-pointer"
+            >
+              لعبة جديدة
+            </button>
+          )}
+        </div>
+        {hasSave && (
+          <div className="mt-3 text-xs text-[#c4b5fd]">توابيت القافلة المكتشفة: {storyFound}/5</div>
+        )}
       </div>
 
       {/* Single Flat Controls Hint */}
-      <div className="relative z-10 text-xs text-[#cbd5e1] bg-[#0b0f17]/88 border border-[#38bdf8]/25 px-4 py-2.5 self-start">
-        <span>WASD حركة · الماوس (أو الأسهم) للنظر · كليك يسار للحفر · Space قفز · F شعلة · R سلم · B المعسكر · U تطوير</span>
+      <div className="relative z-10 text-xs text-[#cbd5e1] bg-[#0b0f17]/88 border border-[#38bdf8]/25 rounded-md px-4 py-2.5 self-start">
+        <span>WASD حركة · الماوس للنظر · كليك للحفر · Space قفز · E استخدام الآلة · F شعلة · R سلم · X ديناميت · C علاج · G ماسح · B حجر العودة</span>
       </div>
     </div>
   );

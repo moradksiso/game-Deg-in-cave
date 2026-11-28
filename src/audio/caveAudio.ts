@@ -187,6 +187,90 @@ class CaveAudioEngine {
     });
   }
 
+  private tone(freq: number, endFreq: number, type: OscillatorType, vol: number, start: number, dur: number): void {
+    if (!this.ctx || !this.masterGain) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), start + dur);
+    gain.gain.setValueAtTime(vol, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  }
+
+  private noise(dur: number, cutoff: number, vol: number): void {
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    const gain = this.ctx.createGain();
+    gain.gain.value = vol;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    src.start(now);
+  }
+
+  public playExplosion(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    this.noise(0.9, 700, 0.8);
+    this.tone(120, 30, 'sine', 0.5, this.ctx.currentTime, 0.6);
+  }
+
+  public playFuse(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    this.noise(0.35, 5000, 0.12);
+  }
+
+  public playHurt(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    this.tone(260, 90, 'sawtooth', 0.14, this.ctx.currentTime, 0.18);
+  }
+
+  public playCoins(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    for (let i = 0; i < 6; i++) this.tone(1800 + Math.random() * 900, 1500, 'square', 0.05, now + i * 0.05, 0.08);
+  }
+
+  public playScan(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    this.tone(300, 1400, 'sine', 0.16, now, 0.5);
+    this.tone(1400, 700, 'sine', 0.08, now + 0.5, 0.6);
+  }
+
+  public playHeal(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    [523.25, 659.25, 880].forEach((f, i) => this.tone(f, f * 1.01, 'sine', 0.14, now + i * 0.08, 0.3));
+  }
+
+  public playCoffinOpen(): void {
+    this.ensureStarted();
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    this.tone(90, 60, 'sawtooth', 0.12, now, 1.2);
+    [220, 207.65, 174.61, 146.83].forEach((f, i) => this.tone(f, f * 0.98, 'triangle', 0.12, now + 0.3 + i * 0.35, 1.0));
+  }
+
   public dispose(): void {
     if (this.droneOsc) {
       try {
