@@ -1,0 +1,6 @@
+{
+  "name": "كهف الجوهرة الأسطورية | Cavern of the Legendary Gem",
+  "description": "True 3D first-person cave digging adventure. Mine through subterranean strata, light dark caverns with torches, upgrade your pickaxe, and uncover the Legendary Gem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
