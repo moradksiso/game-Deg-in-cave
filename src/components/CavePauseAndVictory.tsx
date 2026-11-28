@@ -1,135 +1,158 @@
 import React from 'react';
-import { Gem, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { BookOpen, Gem, LifeBuoy, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { getLevelDef } from '../data/caveConfig';
+import { STORY_CHAPTERS } from '../data/storyData';
 import { CaveHudSnapshot } from '../types/cave';
 
 interface CavePauseModalProps {
   hud: CaveHudSnapshot;
   onResume: () => void;
-  onNewCave: () => void;
+  onOpenJournal: () => void;
+  onRescue: () => void;
+  onRegenerate: () => void;
   onBackToTitle: () => void;
 }
+
+const Stat: React.FC<{ label: string; value: React.ReactNode; color?: string }> = ({ label, value, color }) => (
+  <div className="p-3 rounded-lg bg-[#141d2b] border border-[#38bdf8]/25">
+    <div className="text-[#94a3b8] text-[11px]">{label}</div>
+    <div className="text-base font-black tabular-nums" style={{ color: color ?? '#fff' }}>
+      {value}
+    </div>
+  </div>
+);
 
 export const CavePauseModal: React.FC<CavePauseModalProps> = ({
   hud,
   onResume,
-  onNewCave,
+  onOpenJournal,
+  onRescue,
+  onRegenerate,
   onBackToTitle,
-}) => {
-  return (
-    <div dir="rtl" className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75">
-      <div className="w-full max-w-md bg-[#0d131d] border border-[#38bdf8]/55 p-6 shadow-2xl text-[#f8fafc]">
-        <h2 className="text-xl font-black text-[#38bdf8]">اللعبة متوقفة مؤقتاً</h2>
-        <p className="text-xs text-[#94a3b8] mt-1">
-          هدفك: اختراق جدار الكريستال في العمق واستخراج الجوهرة الأسطورية
-        </p>
+}) => (
+  <div dir="rtl" className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75">
+    <div className="w-full max-w-md rounded-xl bg-[#0d131d] border border-[#38bdf8]/55 p-6 shadow-2xl text-[#f8fafc]">
+      <h2 className="text-xl font-black text-[#38bdf8]">اللعبة متوقفة</h2>
+      <p className="text-xs text-[#94a3b8] mt-1">
+        المرحلة {hud.level}: {hud.levelNameAr} — اخترق حماية الجوهرة في الأعماق
+      </p>
 
-        <div className="grid grid-cols-2 gap-3 my-5 text-xs">
-          <div className="p-3 bg-[#141d2b] border border-[#38bdf8]/25">
-            <div className="text-[#94a3b8]">الكتل المحفورة</div>
-            <div className="text-base font-black text-white tabular-nums">{hud.blocksMined}</div>
-          </div>
-          <div className="p-3 bg-[#141d2b] border border-[#38bdf8]/25">
-            <div className="text-[#94a3b8]">مسافة الجوهرة</div>
-            <div className="text-base font-black text-[#38bdf8] tabular-nums">{hud.gemDistanceMeters}م</div>
-          </div>
-        </div>
+      <div className="grid grid-cols-3 gap-2 my-5 text-xs">
+        <Stat label="الكتل المحفورة" value={hud.blocksMined} />
+        <Stat label="مسافة الجوهرة" value={`${hud.gemDistanceMeters}م`} color="#38bdf8" />
+        <Stat label="التوابيت" value={`${hud.storyFound.length}/${STORY_CHAPTERS.length}`} color="#c084fc" />
+      </div>
 
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={onResume}
-            className="w-full py-3 bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Play className="w-4 h-4 fill-current" />
-            <span>متابعة الحفر</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onNewCave}
-            className="w-full py-2.5 bg-[#162032] hover:bg-[#1f2d45] border border-[#38bdf8]/35 text-xs font-bold text-[#e0f2fe] inline-flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>توليد كهف جديد</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onBackToTitle}
-            className="w-full py-2.5 bg-[#121822] hover:bg-[#1a2230] border border-[#334155] text-xs font-bold text-[#cbd5e1] cursor-pointer"
-          >
-            العودة للشاشة الرئيسية
-          </button>
-        </div>
+      <div className="space-y-2.5">
+        <button
+          type="button"
+          onClick={onResume}
+          className="w-full py-3 rounded-md bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <Play className="w-4 h-4 fill-current" />
+          متابعة الحفر
+        </button>
+        <button
+          type="button"
+          onClick={onOpenJournal}
+          className="w-full py-2.5 rounded-md bg-[#2a1f14] hover:bg-[#3b2b1a] border border-[#a16207]/60 text-xs font-bold text-[#fde68a] inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4" />
+          مذكرات القافلة المفقودة
+        </button>
+        <button
+          type="button"
+          onClick={onRescue}
+          className="w-full py-2.5 rounded-md bg-[#2a1215] hover:bg-[#3b1a1e] border border-[#f87171]/40 text-xs font-bold text-[#fecaca] inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <LifeBuoy className="w-4 h-4" />
+          إنقاذ طارئ إلى المعسكر (تفقد خامات الحقيبة)
+        </button>
+        <button
+          type="button"
+          onClick={onRegenerate}
+          className="w-full py-2.5 rounded-md bg-[#162032] hover:bg-[#1f2d45] border border-[#38bdf8]/35 text-xs font-bold text-[#e0f2fe] inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          إعادة توليد كهف هذه المرحلة
+        </button>
+        <button
+          type="button"
+          onClick={onBackToTitle}
+          className="w-full py-2.5 rounded-md bg-[#121822] hover:bg-[#1a2230] border border-[#334155] text-xs font-bold text-[#cbd5e1] cursor-pointer"
+        >
+          العودة للشاشة الرئيسية (يتم الحفظ تلقائياً)
+        </button>
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 interface CaveVictoryModalProps {
   hud: CaveHudSnapshot;
+  onNextLevel: () => void;
   onContinueExploring: () => void;
-  onPlayNewCave: () => void;
+  onNewGame: () => void;
 }
 
-export const CaveVictoryModal: React.FC<CaveVictoryModalProps> = ({
-  hud,
-  onContinueExploring,
-  onPlayNewCave,
-}) => {
+export const CaveVictoryModal: React.FC<CaveVictoryModalProps> = ({ hud, onNextLevel, onContinueExploring, onNewGame }) => {
   const mins = Math.floor(hud.elapsedSeconds / 60);
   const secs = hud.elapsedSeconds % 60;
+  const isFinal = hud.level >= hud.maxLevel;
+  const reward = getLevelDef(hud.level).gemReward;
+  const nextDef = !isFinal ? getLevelDef(hud.level + 1) : null;
 
   return (
     <div dir="rtl" className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80">
-      <div className="w-full max-w-lg bg-[#0b1522] border-2 border-[#fbbf24] p-7 shadow-2xl text-[#f8fafc] text-center">
-        <div className="w-16 h-16 mx-auto mb-4 bg-[#162c42] border border-[#38bdf8] flex items-center justify-center">
-          <Gem className="w-9 h-9 text-[#38bdf8]" />
+      <div className="w-full max-w-lg rounded-xl bg-[#0b1522] border-2 border-[#fbbf24] p-7 shadow-2xl text-[#f8fafc] text-center">
+        <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#162c42] border border-[#38bdf8] flex items-center justify-center">
+          {isFinal ? <Trophy className="w-9 h-9 text-[#fbbf24]" /> : <Gem className="w-9 h-9 text-[#38bdf8]" />}
         </div>
-
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#fbbf24]/20 border border-[#fbbf24]/50 text-xs font-bold text-[#fef08a] mb-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fbbf24]/20 border border-[#fbbf24]/50 text-xs font-bold text-[#fef08a] mb-2">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>مهمة مكتملة!</span>
+          {isFinal ? 'أكملت جميع المراحل!' : `اكتملت المرحلة ${hud.level}`}
         </div>
-
         <h2 className="text-2xl font-black text-[#fbbf24]">
-          لقد عثرت على الجوهرة الأسطورية!
+          {isFinal ? 'أعدت قلب الجبل إلى النور!' : 'عثرت على الجوهرة الأسطورية!'}
         </h2>
         <p className="text-xs md:text-sm text-[#cbd5e1] mt-2">
-          نجحت في شق طريقك عبر الطبقات الصخرية المظلمة وكشف سر قدس الكريستال في أعماق الجبل.
+          {isFinal
+            ? hud.storyFound.length === 5
+              ? 'وفت قافلة سليم بوعدها أخيراً، وعاد الماء إلى الوادي. أنت أسطورة المنقبين!'
+              : 'لقد هزمت الجبل… لكن بعض توابيت القافلة ما زالت مدفونة بأسرارها.'
+            : `مكافأة الجوهرة: +${reward} ذهب. المرحلة التالية: ${nextDef?.nameAr} — ${nextDef?.descAr}`}
         </p>
 
         <div className="grid grid-cols-3 gap-3 my-6 text-xs">
-          <div className="p-3 bg-[#112033] border border-[#38bdf8]/30">
-            <div className="text-[#94a3b8]">الثروة الكلية</div>
-            <div className="text-base font-black text-[#fbbf24] tabular-nums">{hud.gold} ذهب</div>
-          </div>
-          <div className="p-3 bg-[#112033] border border-[#38bdf8]/30">
-            <div className="text-[#94a3b8]">الكتل المحفورة</div>
-            <div className="text-base font-black text-white tabular-nums">{hud.blocksMined}</div>
-          </div>
-          <div className="p-3 bg-[#112033] border border-[#38bdf8]/30">
-            <div className="text-[#94a3b8]">الزمن المستغرق</div>
-            <div className="text-base font-black text-[#34d399] tabular-nums">
-              {mins}:{secs.toString().padStart(2, '0')}
-            </div>
-          </div>
+          <Stat label="الذهب" value={hud.gold} color="#fbbf24" />
+          <Stat label="التوابيت" value={`${hud.storyFound.length}/5`} color="#c084fc" />
+          <Stat label="الزمن الكلي" value={`${mins}:${secs.toString().padStart(2, '0')}`} color="#34d399" />
         </div>
 
         <div className="flex flex-wrap gap-3 justify-center">
-          <button
-            type="button"
-            onClick={onPlayNewCave}
-            className="px-6 py-3 bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-sm cursor-pointer"
-          >
-            استكشاف كهف جديد
-          </button>
+          {!isFinal ? (
+            <button
+              type="button"
+              onClick={onNextLevel}
+              className="px-6 py-3 rounded-md bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-sm cursor-pointer"
+            >
+              انزل إلى المرحلة {hud.level + 1}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onNewGame}
+              className="px-6 py-3 rounded-md bg-[#fbbf24] hover:bg-[#fcd34d] text-[#0f172a] font-black text-sm cursor-pointer"
+            >
+              ابدأ مغامرة جديدة
+            </button>
+          )}
           <button
             type="button"
             onClick={onContinueExploring}
-            className="px-5 py-3 bg-[#162335] hover:bg-[#1f3149] border border-[#38bdf8]/50 text-xs font-bold text-[#e0f2fe] cursor-pointer"
+            className="px-5 py-3 rounded-md bg-[#162335] hover:bg-[#1f3149] border border-[#38bdf8]/50 text-xs font-bold text-[#e0f2fe] cursor-pointer"
           >
-            مواصلة الحفر في هذا الكهف
+            مواصلة الحفر هنا
           </button>
         </div>
       </div>
